@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+#
+# Fork only. Lives on the default branch, never on the feature branch.
+# Rebuilds the original-language restriction on top of each upstream release.
+name: Language Restriction Release
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  packages: write
+
+concurrency:
+  group: language-release
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: seerr-team/seerr
+  FEATURE_BRANCH: feature/original-language-restriction
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Find the latest upstream release
+        id: release
+        run: |
+          tag=$(gh api "repos/$UPSTREAM/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected tag: $tag"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/seerr" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+
+      - name: Check whether this release is already published
+        id: published
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}-lang
+        run: |
+          if output=$(docker manifest inspect "$IMAGE" 2>&1); then
+            echo "$IMAGE already exists, nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -qiE 'manifest unknown|not found|no such manifest' <<< "$output"; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$output"
+            exit 1
+          fi
+
+      - name: Apply the feature commits to the release
+        if: steps.published.outputs.exists == 'false'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          git remote add upstream "https://github.com/$UPSTREAM.git"
+          git fetch upstream --tags --force
+
+          base=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "origin/$FEATURE_BRANCH")
+          commits=$(git rev-list --reverse "$base..origin/$FEATURE_BRANCH")
+          [ -n "$commits" ] || { echo "No feature commits found after $base"; exit 1; }
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --detach "refs/tags/$TAG"
+
+          if ! git cherry-pick $commits; then
+            files=$(git diff --name-only --diff-filter=U)
+            git cherry-pick --abort
+
+            title="Language restriction does not apply to $TAG"
+            existing=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq length)
+            if [ "$existing" = "0" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$(printf 'Cherry-picking `%s` onto `%s` failed.\n\nConflicting files:\n```\n%s\n```\n\nRun: %s/%s/actions/runs/%s' "$FEATURE_BRANCH" "$TAG" "$files" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+            fi
+            exit 1
+          fi
+
+          echo "COMMIT_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "TIMESTAMP=$(git log -1 --pretty=%ct "refs/tags/$TAG")" >> "$GITHUB_ENV"
+
+      - name: Pnpm Setup
+        if: steps.published.outputs.exists == 'false'
+        uses: pnpm/action-setup@v6.0.10
+
+      - name: Set up Node.js
+        if: steps.published.outputs.exists == 'false'
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: 'package.json'
+          cache: pnpm
+
+      - name: Install, check, test and build
+        if: steps.published.outputs.exists == 'false'
+        env:
+          CI: true
+          CYPRESS_INSTALL_BINARY: 0
+        run: |
+          pnpm install --frozen-lockfile
+          node bin/check-i18n.js
+          pnpm lint
+          pnpm format:check
+          pnpm typecheck
+          pnpm test
+          # The test runner exits 0 even when tests fail, so read its report
+          [ -s report.xml ] || { echo "Test report missing"; exit 1; }
+          ! grep -q '<failure' report.xml || { echo "Tests failed"; exit 1; }
+          rm report.xml
+          pnpm build
+
+      - name: Set up Docker Buildx
+        if: steps.published.outputs.exists == 'false'
+        uses: docker/setup-buildx-action@v4.3.0
+
+      - name: Build and push image
+        if: steps.published.outputs.exists == 'false'
+        uses: docker/build-push-action@v7.3.0
+        with:
+          # The checked out tree, with the cherry-picks, rather than a git ref
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            COMMIT_TAG=${{ env.COMMIT_SHA }}
+            BUILD_VERSION=${{ steps.release.outputs.tag }}
+            SOURCE_DATE_EPOCH=${{ env.TIMESTAMP }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}-lang
+            ${{ steps.release.outputs.image }}:latest
+          provenance: false
