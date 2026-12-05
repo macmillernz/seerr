@@ -253,6 +253,9 @@ components:
         hideRequested:
           type: boolean
           example: false
+        restrictOriginalLanguage:
+          type: boolean
+          example: false
         partialRequestsEnabled:
           type: boolean
           example: false
@@ -730,6 +733,9 @@ components:
         - initialized
         - plexClientIdentifier
       properties:
+        restrictOriginalLanguage:
+          type: boolean
+          example: false
         initialized:
           type: boolean
           example: false

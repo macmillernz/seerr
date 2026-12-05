@@ -638,6 +638,7 @@ const MovieDetails = ({ movie }: MovieDetailsProps) => {
             mediaType="movie"
             media={data.mediaInfo}
             tmdbId={data.id}
+            originalLanguage={data.originalLanguage}
             onUpdate={() => revalidate()}
           />
           {(data.mediaInfo?.status === MediaStatus.AVAILABLE ||

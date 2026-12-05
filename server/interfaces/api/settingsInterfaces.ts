@@ -39,6 +39,7 @@ export interface PublicSettingsResponse {
   discoverRegion: string;
   streamingRegion: string;
   originalLanguage: string;
+  restrictOriginalLanguage: boolean;
   mediaServerType: number;
   partialRequestsEnabled: boolean;
   enableSpecialEpisodes: boolean;

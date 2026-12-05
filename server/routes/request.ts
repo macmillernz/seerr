@@ -12,6 +12,7 @@ import {
   DuplicateMediaRequestError,
   MediaRequest,
   NoSeasonsAvailableError,
+  OriginalLanguageRestrictedError,
   QuotaRestrictedError,
   RequestPermissionError,
 } from '@server/entity/MediaRequest';
@@ -337,6 +338,7 @@ requestRoutes.post<never, MediaRequest, MediaRequestBody>(
         case NoSeasonsAvailableError:
           return next({ status: 202, message: error.message });
         case BlocklistedMediaError:
+        case OriginalLanguageRestrictedError:
           return next({ status: 403, message: error.message });
         default:
           return next({ status: 500, message: error.message });

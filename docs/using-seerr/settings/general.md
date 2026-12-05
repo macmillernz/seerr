@@ -40,6 +40,21 @@ Set the default display language for Seerr. Users can override this setting in t
 
 These settings filter content shown on the "Discover" home page based on regional availability and original language, respectively. The Streaming Region filters the available streaming providers on the media page. Users can override these global settings by configuring these same options in their user settings.
 
+## Restrict Content to Discover Language
+
+When enabled, titles whose original language is not one of the global Discover Language values are:
+
+- hidden from Search, Trending, the Discover pages and sliders, and movie and series recommendations and similar titles
+- blocked from being requested, including through the API and Plex Watchlist auto-requests
+
+It is disabled by default, and has no effect while Discover Language is set to all languages.
+
+- Only the global Discover Language is used. Per-user Discover Language settings are ignored for this restriction.
+- Users with the "Manage Requests" or "Admin" permission can still request titles in any language, though those titles remain hidden from the lists above.
+- Requests made before the setting was enabled are not changed.
+- Results are filtered after they are fetched, so some pages can contain fewer titles than usual.
+- Person credits, collections and library based lists are not filtered, but the request block still applies to them.
+
 ## Blocklist Region and Blocklist Language
 
 These settings control the region and language used specifically for blocklist content scanning. The "Process Blocklisted Tags" job uses these settings to determine which content to scan for blocklisting, independent of the general Discover settings.

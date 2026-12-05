@@ -7,6 +7,7 @@ import { MediaType } from '@server/constants/media';
 import { getRepository } from '@server/datasource';
 import Media from '@server/entity/Media';
 import { Watchlist } from '@server/entity/Watchlist';
+import { filterByOriginalLanguage } from '@server/lib/originalLanguage';
 import logger from '@server/logger';
 import { mapTvResult } from '@server/models/Search';
 import { mapSeasonWithEpisodes, mapTvDetails } from '@server/models/Tv';
@@ -108,6 +109,7 @@ tvRoutes.get('/:id/recommendations', async (req, res, next) => {
       page: Number(req.query.page),
       language: (req.query.language as string) ?? req.locale,
     });
+    results.results = filterByOriginalLanguage(results.results);
 
     const media = await Media.getRelatedMedia(
       req.user,
@@ -153,6 +155,7 @@ tvRoutes.get('/:id/similar', async (req, res, next) => {
       page: Number(req.query.page),
       language: (req.query.language as string) ?? req.locale,
     });
+    results.results = filterByOriginalLanguage(results.results);
 
     const media = await Media.getRelatedMedia(
       req.user,

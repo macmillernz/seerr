@@ -7,6 +7,7 @@ import {
   DuplicateMediaRequestError,
   MediaRequest,
   NoSeasonsAvailableError,
+  OriginalLanguageRestrictedError,
   QuotaRestrictedError,
   RequestPermissionError,
 } from '@server/entity/MediaRequest';
@@ -173,6 +174,7 @@ class WatchlistSync {
           case DuplicateMediaRequestError:
           case QuotaRestrictedError:
           case NoSeasonsAvailableError:
+          case OriginalLanguageRestrictedError:
             logger.debug('Failed to create media request from watchlist', {
               label: 'Watchlist Sync',
               userId: user.id,

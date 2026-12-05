@@ -13,6 +13,7 @@ import type {
   GenreSliderItem,
   WatchlistResponse,
 } from '@server/interfaces/api/discoverInterfaces';
+import { filterByOriginalLanguage } from '@server/lib/originalLanguage';
 import { getSettings } from '@server/lib/settings';
 import logger from '@server/logger';
 import { mapProductionCompany } from '@server/models/Movie';
@@ -138,6 +139,7 @@ discoverRoutes.get('/movies', async (req, res, next) => {
       certificationLte: query.certificationLte,
       certificationCountry: query.certificationCountry,
     });
+    data.results = filterByOriginalLanguage(data.results);
 
     const media = await Media.getRelatedMedia(
       req.user,
@@ -211,6 +213,7 @@ discoverRoutes.get<{ language: string }>(
         language: (req.query.language as string) ?? req.locale,
         originalLanguage: req.params.language,
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -273,6 +276,7 @@ discoverRoutes.get<{ genreId: string }>(
         language: (req.query.language as string) ?? req.locale,
         genre: req.params.genreId as string,
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -325,6 +329,7 @@ discoverRoutes.get<{ studioId: string }>(
         language: (req.query.language as string) ?? req.locale,
         studio: req.params.studioId as string,
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -379,6 +384,7 @@ discoverRoutes.get('/movies/upcoming', async (req, res, next) => {
       language: (req.query.language as string) ?? req.locale,
       primaryReleaseDateGte: date,
     });
+    data.results = filterByOriginalLanguage(data.results);
 
     const media = await Media.getRelatedMedia(
       req.user,
@@ -451,6 +457,7 @@ discoverRoutes.get('/tv', async (req, res, next) => {
       certificationLte: query.certificationLte,
       certificationCountry: query.certificationCountry,
     });
+    data.results = filterByOriginalLanguage(data.results);
 
     const media = await Media.getRelatedMedia(
       req.user,
@@ -523,6 +530,7 @@ discoverRoutes.get<{ language: string }>(
         language: (req.query.language as string) ?? req.locale,
         originalLanguage: req.params.language,
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -585,6 +593,7 @@ discoverRoutes.get<{ genreId: string }>(
         language: (req.query.language as string) ?? req.locale,
         genre: req.params.genreId,
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -637,6 +646,7 @@ discoverRoutes.get<{ networkId: string }>(
         language: (req.query.language as string) ?? req.locale,
         network: Number(req.params.networkId),
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -691,6 +701,7 @@ discoverRoutes.get('/tv/upcoming', async (req, res, next) => {
       language: (req.query.language as string) ?? req.locale,
       firstAirDateGte: date,
     });
+    data.results = filterByOriginalLanguage(data.results);
 
     const media = await Media.getRelatedMedia(
       req.user,
@@ -765,6 +776,9 @@ discoverRoutes.get('/trending', async (req, res, next) => {
     } as const;
 
     const { data, mapper, type } = await trendingFetchers[mediaType]();
+    data.results = filterByOriginalLanguage<(typeof data.results)[number]>(
+      data.results
+    );
 
     const media = await Media.getRelatedMedia(
       req.user,
@@ -813,6 +827,7 @@ discoverRoutes.get<{ keywordId: string }>(
         page: Number(req.query.page),
         language: (req.query.language as string) ?? req.locale,
       });
+      data.results = filterByOriginalLanguage(data.results);
 
       const media = await Media.getRelatedMedia(
         req.user,
@@ -872,7 +887,9 @@ discoverRoutes.get<{ language: string }, GenreSliderItem[]>(
           mappedGenres.push({
             id: genre.id,
             name: genre.name,
-            backdrops: genreData.results
+            backdrops: filterByOriginalLanguage<
+              (typeof genreData.results)[number]
+            >(genreData.results)
               .filter((title) => !!title.backdrop_path)
               .map((title) => title.backdrop_path) as string[],
           });
@@ -916,7 +933,9 @@ discoverRoutes.get<{ language: string }, GenreSliderItem[]>(
           mappedGenres.push({
             id: genre.id,
             name: genre.name,
-            backdrops: genreData.results
+            backdrops: filterByOriginalLanguage<
+              (typeof genreData.results)[number]
+            >(genreData.results)
               .filter((title) => !!title.backdrop_path)
               .map((title) => title.backdrop_path) as string[],
           });

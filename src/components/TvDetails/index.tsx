@@ -694,6 +694,7 @@ const TvDetails = ({ tv }: TvDetailsProps) => {
             mediaType="tv"
             onUpdate={() => revalidate()}
             tmdbId={data?.id}
+            originalLanguage={data.originalLanguage}
             media={data?.mediaInfo}
             isShowComplete={isComplete}
             is4kShowComplete={is4kComplete}

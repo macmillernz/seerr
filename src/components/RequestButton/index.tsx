@@ -1,4 +1,6 @@
+import Button from '@app/components/Common/Button';
 import ButtonWithDropdown from '@app/components/Common/ButtonWithDropdown';
+import Tooltip from '@app/components/Common/Tooltip';
 import RequestModal from '@app/components/RequestModal';
 import useSettings from '@app/hooks/useSettings';
 import { Permission, useUser } from '@app/hooks/useUser';
@@ -13,6 +15,7 @@ import {
 import { MediaRequestStatus, MediaStatus } from '@server/constants/media';
 import type Media from '@server/entity/Media';
 import type { MediaRequest } from '@server/entity/MediaRequest';
+import { isOriginalLanguageAllowed } from '@server/utils/originalLanguage';
 import axios from 'axios';
 import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -35,6 +38,8 @@ const messages = defineMessages('components.RequestButton', {
     'Approve {requestCount, plural, one {4K Request} other {{requestCount} 4K Requests}}',
   decline4krequests:
     'Decline {requestCount, plural, one {4K Request} other {{requestCount} 4K Requests}}',
+  originallanguagerestricted:
+    'Requests for titles in this original language are not allowed.',
 });
 
 interface ButtonOption {
@@ -48,6 +53,7 @@ interface RequestButtonProps {
   mediaType: 'movie' | 'tv';
   onUpdate: () => void;
   tmdbId: number;
+  originalLanguage?: string;
   media?: Media;
   isShowComplete?: boolean;
   is4kShowComplete?: boolean;
@@ -55,6 +61,7 @@ interface RequestButtonProps {
 
 const RequestButton = ({
   tmdbId,
+  originalLanguage,
   onUpdate,
   media,
   mediaType,
@@ -360,10 +367,33 @@ const RequestButton = ({
     });
   }
 
-  const [buttonOne, ...others] = buttons;
+  // Only mirrors the server, which is what enforces the restriction
+  const isLanguageRestricted =
+    settings.currentSettings.restrictOriginalLanguage &&
+    !hasPermission(Permission.MANAGE_REQUESTS) &&
+    !isOriginalLanguageAllowed(
+      originalLanguage,
+      settings.currentSettings.originalLanguage
+    );
+
+  const [buttonOne, ...others] = isLanguageRestricted
+    ? buttons.filter((button) => !button.id.startsWith('request'))
+    : buttons;
 
   if (!buttonOne) {
-    return null;
+    // The user could otherwise have requested this title, so say why not
+    return buttons.length > 0 ? (
+      <Tooltip
+        content={intl.formatMessage(messages.originallanguagerestricted)}
+      >
+        <span className="ml-2 inline-flex">
+          <Button buttonType="primary" disabled>
+            <ArrowDownTrayIcon />
+            <span>{intl.formatMessage(globalMessages.request)}</span>
+          </Button>
+        </span>
+      </Tooltip>
+    ) : null;
   }
 
   return (

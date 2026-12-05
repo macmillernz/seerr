@@ -252,6 +252,7 @@ CoreApp.getInitialProps = async (initialProps) => {
     discoverRegion: '',
     streamingRegion: '',
     originalLanguage: '',
+    restrictOriginalLanguage: false,
     mediaServerType: MediaServerType.NOT_CONFIGURED,
     partialRequestsEnabled: true,
     enableSpecialEpisodes: false,

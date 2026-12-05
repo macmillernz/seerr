@@ -38,6 +38,9 @@ const messages = defineMessages('components.Settings.SettingsMain', {
   discoverRegionTip: 'Filter content by regional availability',
   originallanguage: 'Discover Language',
   originallanguageTip: 'Filter content by original language',
+  restrictOriginalLanguage: 'Restrict Content to Discover Language',
+  restrictOriginalLanguageTip:
+    'Hide titles in other original languages throughout Seerr and block requests for them, except from users who can manage requests. Per-user Discover Language settings are ignored.',
   blocklistRegion: 'Blocklist Region',
   blocklistRegionTip:
     'Region used for blocklist content scanning (independent of discover settings)',
@@ -173,6 +176,7 @@ const SettingsMain = () => {
             locale: data?.locale ?? 'en',
             discoverRegion: data?.discoverRegion,
             originalLanguage: data?.originalLanguage,
+            restrictOriginalLanguage: data?.restrictOriginalLanguage,
             streamingRegion: data?.streamingRegion || 'US',
             blocklistRegion: data?.blocklistRegion || '',
             blocklistLanguage: data?.blocklistLanguage || '',
@@ -198,6 +202,7 @@ const SettingsMain = () => {
                 discoverRegion: values.discoverRegion,
                 streamingRegion: values.streamingRegion,
                 originalLanguage: values.originalLanguage,
+                restrictOriginalLanguage: values.restrictOriginalLanguage,
                 blocklistRegion: values.blocklistRegion,
                 blocklistLanguage: values.blocklistLanguage,
                 blocklistedTags: values.blocklistedTags,
@@ -394,6 +399,32 @@ const SettingsMain = () => {
                         fieldName="originalLanguage"
                       />
                     </div>
+                  </div>
+                </div>
+                <div className="form-row">
+                  <label
+                    htmlFor="restrictOriginalLanguage"
+                    className="checkbox-label"
+                  >
+                    <span className="mr-2">
+                      {intl.formatMessage(messages.restrictOriginalLanguage)}
+                    </span>
+                    <span className="label-tip">
+                      {intl.formatMessage(messages.restrictOriginalLanguageTip)}
+                    </span>
+                  </label>
+                  <div className="form-input-area">
+                    <Field
+                      type="checkbox"
+                      id="restrictOriginalLanguage"
+                      name="restrictOriginalLanguage"
+                      onChange={() => {
+                        setFieldValue(
+                          'restrictOriginalLanguage',
+                          !values.restrictOriginalLanguage
+                        );
+                      }}
+                    />
                   </div>
                 </div>
                 <div className="form-row">

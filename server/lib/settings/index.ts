@@ -148,6 +148,7 @@ export interface MainSettings {
   discoverRegion: string;
   streamingRegion: string;
   originalLanguage: string;
+  restrictOriginalLanguage: boolean;
   blocklistRegion: string;
   blocklistLanguage: string;
   blocklistedTags: string;
@@ -203,6 +204,7 @@ interface FullPublicSettings extends PublicSettings {
   discoverRegion: string;
   streamingRegion: string;
   originalLanguage: string;
+  restrictOriginalLanguage: boolean;
   mediaServerType: number;
   jellyfinExternalHost?: string;
   jellyfinForgotPasswordUrl?: string;
@@ -426,6 +428,7 @@ class Settings {
         discoverRegion: '',
         streamingRegion: '',
         originalLanguage: '',
+        restrictOriginalLanguage: false,
         blocklistRegion: '',
         blocklistLanguage: '',
         blocklistedTags: '',
@@ -731,6 +734,7 @@ class Settings {
       discoverRegion: this.data.main.discoverRegion,
       streamingRegion: this.data.main.streamingRegion,
       originalLanguage: this.data.main.originalLanguage,
+      restrictOriginalLanguage: this.data.main.restrictOriginalLanguage,
       mediaServerType: this.main.mediaServerType,
       partialRequestsEnabled: this.data.main.partialRequestsEnabled,
       enableSpecialEpisodes: this.data.main.enableSpecialEpisodes,

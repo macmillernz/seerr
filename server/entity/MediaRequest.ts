@@ -7,6 +7,7 @@ import {
 import { getRepository } from '@server/datasource';
 import type { MediaRequestBody } from '@server/interfaces/api/requestInterfaces';
 import notificationManager, { Notification } from '@server/lib/notifications';
+import { isAllowedOriginalLanguage } from '@server/lib/originalLanguage';
 import overrideRules from '@server/lib/overrideRules';
 import { Permission } from '@server/lib/permissions';
 import { getSettings } from '@server/lib/settings';
@@ -40,6 +41,7 @@ export class QuotaRestrictedError extends Error {}
 export class DuplicateMediaRequestError extends Error {}
 export class NoSeasonsAvailableError extends Error {}
 export class BlocklistedMediaError extends Error {}
+export class OriginalLanguageRestrictedError extends Error {}
 
 type MediaRequestOptions = {
   isAutoRequest?: boolean;
@@ -170,6 +172,23 @@ export class MediaRequest {
       requestBody.mediaType === MediaType.MOVIE
         ? await tmdb.getMovie({ movieId: requestBody.mediaId })
         : await tmdb.getTvShow({ tvId: requestBody.mediaId });
+
+    // Request managers can still deliberately request other languages
+    if (
+      !user.hasPermission(Permission.MANAGE_REQUESTS) &&
+      !isAllowedOriginalLanguage(tmdbMedia.original_language)
+    ) {
+      logger.warn('Request for media blocked due to its original language', {
+        tmdbId: tmdbMedia.id,
+        mediaType: requestBody.mediaType,
+        originalLanguage: tmdbMedia.original_language,
+        label: 'Media Request',
+      });
+
+      throw new OriginalLanguageRestrictedError(
+        'Requests for media in this original language are not allowed.'
+      );
+    }
 
     let media = await mediaRepository.findOne({
       where: {
