@@ -40,6 +40,8 @@ jobs:
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected tag: $tag"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/seerr" >> "$GITHUB_OUTPUT"
+          # A new feature commit changes this, so it is rebuilt for the same release
+          echo "feature=$(git rev-parse --short=7 "origin/$FEATURE_BRANCH")" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4.6.0
@@ -51,7 +53,7 @@ jobs:
       - name: Check whether this release is already published
         id: published
         env:
-          IMAGE: ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}-lang
+          IMAGE: ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}-lang-${{ steps.release.outputs.feature }}
         run: |
           if output=$(docker manifest inspect "$IMAGE" 2>&1); then
             echo "$IMAGE already exists, nothing to do."
@@ -144,5 +146,6 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           tags: |
             ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}-lang
+            ${{ steps.release.outputs.image }}:${{ steps.release.outputs.tag }}-lang-${{ steps.release.outputs.feature }}
             ${{ steps.release.outputs.image }}:latest
           provenance: false
