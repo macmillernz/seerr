@@ -50,7 +50,7 @@ When enabled, titles whose original language is not one of the global Discover L
 It is disabled by default, and has no effect while Discover Language is set to all languages.
 
 - Only the global Discover Language is used. Per-user Discover Language settings are ignored for this restriction.
-- Users with the "Manage Requests" or "Admin" permission can still request titles in any language, though those titles remain hidden from the lists above.
+- The restriction applies to every user, admins included. To request a title in another language, turn the setting off first.
 - Requests made before the setting was enabled are not changed.
 - Results are filtered after they are fetched, so some pages can contain fewer titles than usual.
 - Person credits, collections and library based lists are not filtered, but the request block still applies to them.

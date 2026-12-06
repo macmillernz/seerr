@@ -199,12 +199,13 @@ describe('POST /request with an original language restriction', () => {
     assert.strictEqual(res.status, 201);
   });
 
-  it('exempts users who can manage requests', async () => {
+  it('rejects a disallowed title for admins too', async () => {
     configure(true);
 
     const res = await requestMovie('admin@seerr.dev', FRENCH_MOVIE);
 
-    assert.strictEqual(res.status, 201);
+    assert.strictEqual(res.status, 403);
+    assert.strictEqual(await getRepository(MediaRequest).count(), 0);
   });
 
   it('does not block anything when not restricted', async () => {

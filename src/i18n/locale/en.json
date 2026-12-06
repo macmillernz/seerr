@@ -1047,7 +1047,7 @@
   "components.Settings.SettingsMain.originallanguageTip": "Filter content by original language",
   "components.Settings.SettingsMain.partialRequestsEnabled": "Allow Partial Series Requests",
   "components.Settings.SettingsMain.restrictOriginalLanguage": "Restrict Content to Discover Language",
-  "components.Settings.SettingsMain.restrictOriginalLanguageTip": "Hide titles in other original languages throughout Seerr and block requests for them, except from users who can manage requests. Per-user Discover Language settings are ignored.",
+  "components.Settings.SettingsMain.restrictOriginalLanguageTip": "Hide titles in other original languages throughout Seerr and block requests for them, for every user including admins. Per-user Discover Language settings are ignored.",
   "components.Settings.SettingsMain.streamingRegion": "Streaming Region",
   "components.Settings.SettingsMain.streamingRegionTip": "Show streaming sites by regional availability",
   "components.Settings.SettingsMain.toastApiKeyFailure": "Something went wrong while generating a new API key.",

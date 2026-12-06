@@ -173,11 +173,8 @@ export class MediaRequest {
         ? await tmdb.getMovie({ movieId: requestBody.mediaId })
         : await tmdb.getTvShow({ tvId: requestBody.mediaId });
 
-    // Request managers can still deliberately request other languages
-    if (
-      !user.hasPermission(Permission.MANAGE_REQUESTS) &&
-      !isAllowedOriginalLanguage(tmdbMedia.original_language)
-    ) {
+    // Applies to every user, admins included
+    if (!isAllowedOriginalLanguage(tmdbMedia.original_language)) {
       logger.warn('Request for media blocked due to its original language', {
         tmdbId: tmdbMedia.id,
         mediaType: requestBody.mediaType,

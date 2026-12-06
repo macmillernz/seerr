@@ -370,7 +370,6 @@ const RequestButton = ({
   // Only mirrors the server, which is what enforces the restriction
   const isLanguageRestricted =
     settings.currentSettings.restrictOriginalLanguage &&
-    !hasPermission(Permission.MANAGE_REQUESTS) &&
     !isOriginalLanguageAllowed(
       originalLanguage,
       settings.currentSettings.originalLanguage

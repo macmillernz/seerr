@@ -40,7 +40,7 @@ const messages = defineMessages('components.Settings.SettingsMain', {
   originallanguageTip: 'Filter content by original language',
   restrictOriginalLanguage: 'Restrict Content to Discover Language',
   restrictOriginalLanguageTip:
-    'Hide titles in other original languages throughout Seerr and block requests for them, except from users who can manage requests. Per-user Discover Language settings are ignored.',
+    'Hide titles in other original languages throughout Seerr and block requests for them, for every user including admins. Per-user Discover Language settings are ignored.',
   blocklistRegion: 'Blocklist Region',
   blocklistRegionTip:
     'Region used for blocklist content scanning (independent of discover settings)',
