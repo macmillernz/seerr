@@ -107,6 +107,26 @@ jobs:
           node-version-file: 'package.json'
           cache: pnpm
 
+      - name: Apply security overrides
+        if: steps.published.outputs.exists == 'false'
+        env:
+          CI: true
+        run: |
+          # Read from the commit that started this run, as the tag has no such file.
+          # Each key only matches versions below the fix, so it stops applying
+          # once upstream moves past it.
+          git show "$GITHUB_SHA:.github/security-overrides.json" > "$RUNNER_TEMP/overrides.json"
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const extra = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            pkg.pnpm = pkg.pnpm ?? {};
+            pkg.pnpm.overrides = { ...pkg.pnpm.overrides, ...extra };
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          ' "$RUNNER_TEMP/overrides.json"
+          pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+          git diff --stat
+
       - name: Install, check, test and build
         if: steps.published.outputs.exists == 'false'
         env:
